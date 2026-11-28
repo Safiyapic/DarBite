@@ -1,6 +1,14 @@
-# SmartFood Box — AUI hackathon prototype
+# DARfood — AUI Hackathon Prototype
 
-A buildless browser application for a campus meal-information station. Built to accompany the team's wooden SmartFood Box SolidWorks design.
+DARfood combines a SolidWorks-designed meal station with an app that compares declared meal ingredients and allergens with a user's dietary profile.
+
+[Open the app demo](https://smartfood-box-aui-demo.aitsoussik.chatgpt.site/)
+
+[View the SolidWorks design and process](<DARfood_A3_SolidWorks_Design_Process (1).pdf>)
+
+The browser app works. Sensor readings are simulated. Arduino connectivity and solar power are proposed hardware features.
+
+The complete application source is in the dist folder.
 
 ## Run
 
