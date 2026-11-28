@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const {MEALS,assessMeal,containsPhrase,parseMealCode,normalise}=require('./dist/logic.js');
+const meal=id=>MEALS.find(m=>m.id===id);
+let checks=0;
+function check(name,fn){fn();console.log('PASS',name);checks++;}
+check('milk profile flags creamy pasta',()=>assert.deepEqual(assessMeal(meal('M02'),{allergens:['milk']}).declared,['milk']));
+check('possible peanut cross-contact stays separate from declared allergens',()=>{const a=assessMeal(meal('M04'),{allergens:['peanuts']});assert.deepEqual(a.declared,[]);assert.deepEqual(a.possible,['peanuts']);assert.equal(a.status,'possible');});
+check('missing ingredient/allergen data is unknown even with no profile flags',()=>assert.equal(assessMeal(meal('M05'),{}).status,'unknown'));
+check('unknown cross-contact is not silently treated as a guarantee',()=>{const a=assessMeal(meal('M01'),{allergens:['milk']});assert.equal(a.status,'no_match');assert.equal(a.crossContactUnknown,true);});
+check('French custom ingredients match records',()=>assert.deepEqual(assessMeal(meal('M02'),{custom:['ail']}).custom,['ail']));
+check('Arabic custom ingredients match records',()=>assert.deepEqual(assessMeal(meal('M02'),{custom:['ثوم']}).custom,['ثوم']));
+check('accents normalize for literal custom matching',()=>assert.equal(normalise('CÉLERI'),'celeri'));
+check('phrase matching does not match nut inside coconut',()=>assert.equal(containsPhrase('coconut milk','nut'),false));
+check('custom ingredient matches stay visible with declared allergens',()=>{const a=assessMeal(meal('M02'),{allergens:['milk'],custom:['garlic']});assert.equal(a.status,'match');assert.deepEqual(a.custom,['garlic']);});
+check('vegan preference flags non-vegan meal',()=>assert.deepEqual(assessMeal(meal('M04'),{vegan:true}).preferences,['vegan']));
+check('missing halal information is unknown rather than inferred',()=>assert.deepEqual(assessMeal(meal('M01'),{halal:true}).preferences,['halal_unknown']));
+check('short meal code is case-insensitive and trimmed',()=>assert.equal(parseMealCode(' m02 '),'M02'));
+check('QR URL resolves the intended meal',()=>assert.equal(parseMealCode('https://example.test/?meal=M04'),'M04'));
+check('invalid QR does not pick a default meal',()=>{assert.equal(parseMealCode('not a meal'),null);assert.equal(parseMealCode('https://example.test/?meal=M99'),null);});
+check('all sample IDs are unique',()=>assert.equal(new Set(MEALS.map(m=>m.id)).size,MEALS.length));
+console.log(`${checks} behavior checks passed.`);
